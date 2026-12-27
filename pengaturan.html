@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengaturan API — Anime Web</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+  .settings-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; max-width: 560px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
+  .field input { width: 100%; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 8px; font-size: 14px; font-family: ui-monospace, monospace; }
+  .field .hint { font-size: 11.5px; color: var(--text-dim); margin-top: 6px; line-height: 1.5; }
+  .status-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 5px 12px; border-radius: 999px; margin-bottom: 18px; }
+  .status-chip.ok { background: rgba(46,204,113,0.15); color: #2ecc71; }
+  .status-chip.off { background: rgba(255,255,255,0.08); color: var(--text-dim); }
+  .status-chip.bad { background: rgba(232,73,95,0.15); color: var(--accent); }
+  .status-chip .d { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .shape-example { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 12px; font-family: ui-monospace, monospace; white-space: pre; overflow-x: auto; color: var(--text-dim); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div id="nav-root"></div>
+
+<main class="page">
+  <div class="container">
+    <div class="section-head"><h2>Pengaturan API</h2></div>
+    <p style="color:var(--text-dim);font-size:13.5px;max-width:560px;margin-top:-6px;">
+      Sambungkan katalog ini ke backend/sumber streaming personalmu. Tidak ada
+      data yang dikirim ke mana pun selain ke alamat yang kamu isi sendiri di
+      bawah.
+    </p>
+
+    <div id="statusChip" class="status-chip off"><span class="d"></span><span id="statusText">Belum diatur</span></div>
+
+    <div class="settings-card">
+      <div class="field">
+        <label for="baseUrl">Base URL backend</label>
+        <input type="text" id="baseUrl" placeholder="http://localhost:3000">
+        <div class="hint">Alamat server backend/sumber personalmu. Kosongkan untuk melepas sambungan (player akan bilang "belum disambungkan").</div>
+      </div>
+      <div class="field">
+        <label for="pathTemplate">Pola endpoint episode</label>
+        <input type="text" id="pathTemplate" placeholder="/api/anime/{id}/episode/{ep}">
+        <div class="hint"><code>{id}</code> diganti id anime (id AniList yang dipakai katalog ini), <code>{ep}</code> diganti nomor episode.</div>
+      </div>
+      <div class="field">
+        <label for="apiKey">API Key <span style="opacity:0.6">(opsional)</span></label>
+        <input type="password" id="apiKey" placeholder="Dikirim sebagai header Authorization: Bearer ...">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveBtn">Simpan</button>
+        <button class="btn" id="testBtn">Tes Koneksi</button>
+        <button class="btn" id="resetBtn">Hapus Pengaturan</button>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:28px"><h2>Bentuk response yang diharapkan</h2></div>
+    <p style="color:var(--text-dim);font-size:13px;max-width:560px;">
+      Endpoint episode-mu harus mengembalikan JSON kira-kira begini (nama
+      field bisa beda — sesuaikan di <code>mapResponse()</code>,
+      <code>js/resolver.js</code>, kalau tidak persis seperti ini):
+    </p>
+    <div class="shape-example">{
+  "episodeTitle": "Judul Episode",
+  "servers": [
+    { "name": "Server 1", "quality": "1080p", "url": "https://.../master.m3u8" },
+    { "name": "Server 2", "quality": "720p",  "url": "https://.../video.mp4" }
+  ],
+  "subtitles": [
+    { "lang": "id", "label": "Indonesia", "url": "https://.../sub-id.vtt", "default": true }
+  ],
+  "skip": {
+    "intro": { "start": 0, "end": 90 },
+    "outro": { "start": 1370, "end": 1430 }
+  }
+}</div>
+  </div>
+</main>
+
+<script src="js/store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/backend-config.js"></script>
+<script src="js/pengaturan.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katalog — Anime Web</title>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<div id="nav-root"></div>
+
+<main class="page">
+  <div class="container">
+    <div class="section-head"><h2>Katalog</h2></div>
+
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 0 4.9 14.32l5.39 5.38 1.41-1.41-5.38-5.39A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+      <input type="text" id="searchInput" placeholder="Cari judul anime...">
+    </div>
+
+    <div class="filter-row">
+      <select id="genreSelect"><option value="">Semua Genre</option></select>
+      <select id="statusSelect">
+        <option value="">Semua Status</option>
+        <option value="RELEASING">Sedang Tayang</option>
+        <option value="FINISHED">Selesai</option>
+        <option value="NOT_YET_RELEASED">Akan Tayang</option>
+      </select>
+      <select id="formatSelect">
+        <option value="">Semua Tipe</option>
+        <option value="TV">TV</option>
+        <option value="MOVIE">Movie</option>
+        <option value="OVA">OVA</option>
+        <option value="ONA">ONA</option>
+      </select>
+      <select id="sortSelect">
+        <option value="trending">Trending</option>
+        <option value="popular">Populer</option>
+        <option value="top">Rating Tertinggi</option>
+      </select>
+    </div>
+
+    <div class="grid" id="resultGrid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<script src="js/store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/catalog.js"></script>
+</body>
+</html>
