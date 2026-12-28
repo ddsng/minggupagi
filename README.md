@@ -16,7 +16,7 @@ subtitle yang kamu suplai sendiri lewat satu objek data JavaScript.
 | Detail | `detail.html?id=<anilistId>` | AniList (sinopsis, info, genre) + Kitsu (judul/sinopsis/tanggal tayang per episode, pelengkap) |
 | Riwayat | `riwayat.html` | localStorage (episode yang ditandai "sudah ditonton") |
 | Favorit | `favorit.html` | localStorage |
-| Pengaturan API | `pengaturan.html` | localStorage (Base URL, pola endpoint, API key backend-mu) |
+| Pengaturan API | `pengaturan.html` | localStorage (daftar website/sumber + pola endpoint) |
 | Player | `player.html` | **Kamu sendiri** — lihat bagian Player di bawah |
 
 Semua halaman berbagi:
@@ -38,32 +38,42 @@ Lalu buka `http://localhost:8080`. Harus lewat server lokal (bukan
 ## Alur Pengaturan API → Resolver → Player
 
 Buka tab **API** (`pengaturan.html`) untuk menyambungkan katalog ini ke
-backend/sumber personalmu — tidak perlu edit kode untuk koneksi dasar:
+website/sumber personalmu — bisa lebih dari satu, tanpa edit kode untuk
+koneksi dasar:
 
-1. Isi **Base URL** (alamat server backend-mu), **Pola endpoint episode**
+1. Klik **+ Tambah Website** untuk tiap sumber (Base URL, Nama opsional,
+   API Key opsional). Urutan dari atas ke bawah = urutan dicoba — pakai
+   panah naik/turun untuk mengatur. Isi **Pola endpoint episode** sekali
    (default `/api/anime/{id}/episode/{ep}` — `{id}` diganti id AniList,
-   `{ep}` diganti nomor episode), dan **API Key** kalau perlu. Klik
-   **Tes Koneksi** untuk cek server-nya hidup, lalu **Simpan**.
+   `{ep}` diganti nomor episode), dipakai semua website. **Tes website
+   ini**/**Tes Semua Koneksi** untuk cek masing-masing hidup, lalu
+   **Simpan Semua**.
 2. Di halaman Detail, mengklik episode memanggil
    `Resolver.getEpisode(anime, episodeNumber)` (`js/resolver.js`), yang
-   memakai pengaturan di atas (`js/backend-config.js`, tersimpan di
-   localStorage) untuk fetch ke backend-mu.
-3. **Belum diatur / backend mati** → resolver melempar error, episode tetap
-   dibuka di `player.html` tapi pesannya jujur: *"Backend belum
-   disambungkan..."* atau *"Tidak bisa menghubungi backend: ..."* —
-   **bukan** memutar video contoh seolah-olah itu episode asli.
+   mencoba tiap website **berurutan dari yang pertama** (`js/backend-config.js`,
+   tersimpan di localStorage). Kalau satu gagal (mati, status bukan 2xx,
+   atau JSON tidak valid) — **otomatis lanjut ke website berikutnya**,
+   persis pola `StreamResolver`-nya Shisen, cuma daftar sumbernya adalah
+   website yang kamu atur sendiri.
+3. **Semua website gagal / belum ada yang diatur** → resolver melempar
+   error berisi alasan tiap website gagal, episode tetap dibuka di
+   `player.html` tapi pesannya jujur — **bukan** memutar video contoh
+   seolah-olah itu episode asli.
 4. **Response field-nya beda dari contoh di tab API** → sunting
    `mapResponse()` di `js/resolver.js` (satu-satunya bagian yang masih
-   butuh edit kode) supaya field JSON backend-mu terpetakan dengan benar.
+   butuh edit kode) supaya field JSON website-mu terpetakan dengan benar.
 
-Sudah diuji end-to-end dengan backend tiruan: Pengaturan API → Resolver →
-`player.html` benar-benar memutar video & menampilkan judul episode dari
-response backend tersebut.
+Sudah diuji end-to-end dengan dua backend tiruan: website pertama sengaja
+dibuat gagal (status 500), website kedua berhasil — `player.html` memutar
+video dari website kedua dan console menunjukkan percobaan pertama memang
+gagal lebih dulu, baru lanjut ke yang kedua.
 
 ### Penyimpanan pengaturan API
 
-Key localStorage `shisen_web_player::backend_config` — `{ baseUrl,
-apiKey, pathTemplate }`, tersimpan di browser ini saja.
+Key localStorage `shisen_web_player::backend_config` — `{ pathTemplate,
+sources: [{ name, baseUrl, apiKey }, ...] }`, tersimpan di browser ini
+saja. (Versi lama yang cuma punya satu `baseUrl` otomatis dimigrasi jadi
+`sources` berisi satu entri saat halaman Pengaturan API dibuka.)
 
 ## Kontrak data Player (`Player.load(data)`)
 
